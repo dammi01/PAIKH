@@ -75,7 +75,7 @@ The longer-term direction is human and AI retrieval with source-backed answers, 
 
 PAIKH serves a **single owner**: the individual whose AI conversations and knowledge it manages. AI agents act as assistants inside explicit access boundaries. They are not autonomous maintainers of canonical knowledge (RA §3.2).
 
-*Assumption A-V1:* PAIKH is a single-user system. RA v1.0 implies this ("personal", "the owner"), and PDM v0.1 §4.3 assumes one account per platform. Neither document states it as a formal requirement.
+*Assumption A-V1:* PAIKH is a single-user system. RA v1.0 implies this ("personal", "the owner"), and PDM v0.1 §4.3 assumes one account per platform. Neither document states it as a formal requirement. This assumption is not an approved decision or a requirement.
 
 ## 6. Boundaries
 

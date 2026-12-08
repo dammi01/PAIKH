@@ -14,6 +14,7 @@
 > **Scope of this document:** components, responsibilities, data flows, boundaries, and approved decisions.
 > It **summarizes** the approved architecture and models. It does not change them. The authoritative DDL lives in PDM v0.1 and is not reproduced here.
 > Every statement is labeled **[Approved]**, **[Assumption]**, or **[Open]** where the difference matters.
+> **[Assumption]** items are not approved decisions and are not implementation requirements (see §10).
 
 ---
 
@@ -102,11 +103,11 @@ Lifecycle **[Approved — RA §5]**: `Extract → Preserve → Normalize → Ide
 | `import_run` | One ingestion run | PK `import_run_id`; FK source; status and timestamp CHECKs |
 | `conversation` | Canonical conversation | PK; UNIQUE `(platform, external_id)` |
 | `import_run_conversation` | Conversation occurrence per run (P2) | PK `(import_run_id, conversation_id)`; UNIQUE `(import_run_id, source_locator)` |
-| `message` | Selected canonical message | PK; UNIQUE `(conversation_id, external_id)`, `(conversation_id, sequence_number)`; role CHECK |
+| `message` | Selected canonical message | PK; UNIQUE `(conversation_id, external_id)`, `(conversation_id, sequence_number)`; role CHECK (see IC-3) |
 | `import_run_message` | Message occurrence (P2/P5) | PK; UNIQUE `(import_run_id, source_locator)`; raw and observed hashes |
 | `knowledge_item` | Reviewable/publishable knowledge | PK; status (8 values) and authorship CHECKs; `last_published_hash` |
 | `evidence_link` | Knowledge → exact occurrence | FK `import_run_message_id` |
-| `provenance_event` | Append-only history (application policy) | Nullable `knowledge_id`; actor CHECK; `details` JSON |
+| `provenance_event` | Append-only history (application policy) | Nullable `knowledge_id` (see IC-4); actor CHECK; `details` JSON |
 | `tag` | Flat vocabulary (P3) | UNIQUE `tag_name`; status CHECK |
 | `knowledge_tag` | Assignment | PK `(knowledge_id, tag_id)` |
 
@@ -148,7 +149,7 @@ These are deferred to the data contracts. They are not gaps to fill in implicitl
 
 - **Lifecycle [Approved]:** `candidate → needs_review → approved → published`, plus `rejected`, `deferred`, `superseded`, and `conflicted`. Approval and publication are distinct.
 - **P3 — Tags [Approved]:** flat. Changes go `proposed → active/deprecated` and need human approval. Each transition is recorded in `provenance_event.details` with `tag_id`.
-- **Authorship [Approved — RA §5.5, PDM]:** `human`, `ai`, `human_ai`. Authorship and review state are separate. *(See inconsistency IC-1.)*
+- **Authorship vocabulary [Open — IC-1]:** the two approved baselines list different values for `authorship_type`. LDM v0.3 §4.7 has `human_authored`, `ai_generated`, `ai_modified`. PDM v0.1 §4.7 (CHECK) and RA v1.0 §5.5 have `human`, `ai`, `human_ai`. This draft adopts neither until the owner rules. **[Approved — RA §5.5]:** authorship and review state are separate concepts.
 - **Minimum frontmatter [Approved — LDM §9.1]:** `knowledge_id`, `title`, `tags`, `status`.
 - **Ownership [Approved — LDM §9.2]:** PAIKH manages the ID, status, provenance, and publication baseline. The human edits prose, wikilinks, formatting, and the choice of approved tags.
 - **P4 — Manual edits [Approved]:** three states (published baseline, current vault state, conflict snapshot). A hash mismatch triggers this sequence: keep the file → `external_edit_detected` → immutable snapshot outside the vault, with its hash and reference in provenance → no automatic overwrite or merge → reconcile only after explicit approval.
@@ -159,7 +160,7 @@ These are deferred to the data contracts. They are not gaps to fill in implicitl
 | Zone | Contents | Access |
 |---|---|---|
 | Git repository | Code, public-safe documentation, sanitized fixtures | Public-safe only. Never raw exports, the database, the vault, or credentials. |
-| Private data area *(path [Open])* | Raw archive, DuckDB file, conflict snapshots | Restrictive filesystem permissions. Agents have no broad home-directory access. |
+| Private data area *(path [Open] — OQ-2)* | Raw archive and conflict snapshots as external immutable files (RA §5.1; LDM §9.3; PDM §2). The DuckDB file is kept outside Git (RA §4.3) and outside the vault (LDM §2.2). | Restrictive filesystem permissions. Agents have no broad home-directory access. |
 | Obsidian vault *(path [Open])* | Curated notes, candidate/review area separate from canonical areas | Read access is separate from write/publish access |
 | Remote model boundary | Any external AI call | Opt-in, with documented payload scope (RA §7-8) |
 
@@ -201,9 +202,11 @@ These are approved baselines. **They are not reopened here.** Future ADRs should
 
 ## 10. Assumptions
 
-- **A-A1:** The DuckDB file, raw archive, and conflict snapshots all live outside the repository and outside the vault. RA §4.3 and §7 imply this, but the paths are open.
+Assumptions are **not** approved decisions and **not** implementation requirements. No requirement in `PRD.md` depends on them. Before implementation relies on any of them, each must be confirmed, rejected, or turned into an approved decision (for example in `DATA_CONTRACTS.md` or an ADR).
+
+- **A-A1:** The raw archive, DuckDB file, and conflict snapshots share one private data area. Several placement rules are already approved and are not part of this assumption: no databases or raw exports in Git (RA §4.3, §7-2), structured data outside the vault (LDM §2.2), and snapshots outside the vault (LDM §9.3). The actual paths are OQ-2.
 - **A-A2:** One local process writes to DuckDB at a time (manual CLI, no scheduler). This is inferred from RA §4.3 and is not stated explicitly.
-- **A-A3:** The validated DDL will be applied to the official database unchanged, in the dependency order given in PDM §4, once a later task authorizes it.
+- **A-A3:** If a later task authorizes applying the schema to the official database, the validated PDM v0.1 DDL is expected to be applied unchanged, in PDM §4 order. This draft does **not** authorize that step.
 
 ## 11. Open questions
 
@@ -230,7 +233,7 @@ These are approved baselines. **They are not reopened here.** Future ADRs should
 | IC-7 | LDM §10 names a `Tags.md` catalog. RA §10-3 leaves the vault structure open. | LDM §10 vs RA §10 |
 | IC-8 | LDM §3.1 lists Claude and Gemini exports as layer examples. MVP scope is ChatGPT only. This is consistent, but the LDM examples could be read as scope. | LDM §3.1 vs RA §8.3 |
 
-Where the PDM DDL differs from the LDM prose (IC-1 to IC-4), this draft follows the **PDM DDL**, because it is the validated physical baseline and agrees with RA v1.0. This is an editorial choice for the draft and needs confirmation. It does not change either model.
+Logical Data Model v0.3 and Physical Data Model v0.1 were each approved independently. This draft does not treat either one as overriding the other, and it adopts **no** resolution for IC-1 to IC-4. Where §4 summarizes the PDM DDL, it describes the DDL as written; it is not a ruling against the LDM. A separate reconciliation analysis with recommendations has been prepared for owner review. Any resolution requires an explicit owner decision, recorded outside this draft (for example as baseline errata or an ADR).
 
 ## 12. Next documents (RA §11)
 

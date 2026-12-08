@@ -139,7 +139,7 @@ The owner's AI conversation history is locked in vendor exports. Today it cannot
 | NFR-06 | **Configuration:** explicit configuration, with environment-specific values (paths) kept outside the code. | RA §3.3 |
 | NFR-07 | **Testability:** every claimed pipeline stage has automated tests on synthetic or sanitized fixtures. No test needs a private production export. | RA §3.3, §8.4-9 |
 | NFR-08 | **Documentation accuracy:** documentation MUST NOT claim behavior that is not implemented. | RA §3.3 |
-| NFR-09 | **Execution model:** manual local CLI only. No scheduler. | RA §4.3 |
+| NFR-09 | **Execution model:** manual/local CLI first. Scheduling and orchestration need later justification. | RA §4.3 |
 | NFR-10 | **Backup/restore:** raw sources and curated knowledge are backed up independently and restore is tested. *Policy details are open (OQ-4).* | RA §7-10 |
 
 ## 6. Acceptance criteria
@@ -174,8 +174,10 @@ The exact fixtures, counting rules, and "equivalence" definition for AC-03, AC-0
 
 ## 8. Assumptions
 
-- **A-P1:** One user and one account per platform (PDM §4.3).
-- **A-P2:** The MVP's "minimal Obsidian publication proof" means one approved candidate published end to end, including P4 edit detection (AC-12). RA §8.2 and §8.4-12 support this reading. Please confirm.
+Assumptions are **not** approved decisions and **not** requirements. No FR, NFR, or AC in this document depends on them. Each must be confirmed or rejected before contracts or implementation rely on it.
+
+- **A-P1:** PAIKH is a single-user system (same as VISION A-V1). This is separate from the baseline text in PDM v0.1 §4.3, which itself states an MVP assumption of one account per platform; that statement is cited here, not introduced.
+- **A-P2:** The MVP's "minimal Obsidian publication proof" means one approved candidate published end to end, including P4 edit detection (AC-12). RA §8.2 and §8.4-12 support this reading. Please confirm. AC-12 comes from RA §8.4-12 and does not depend on this assumption.
 - **A-P3:** The "manual review mechanism" can be a CLI or file-based workflow. No UI is required. RA does not specify one.
 
 ## 9. Open questions

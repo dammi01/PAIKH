@@ -1,7 +1,7 @@
 # PAIKH — IC-1 to IC-4 Reconciliation Analysis (for owner review)
 
-**Document status:** Draft for Review · Version 0.1 · Recommendations are **non-binding** and are not approved decisions.
-**Status:** Analysis only. It does not modify either approved baseline and resolves nothing. Every resolution needs an explicit owner decision.
+**Document status:** Draft for Review · Version 0.2 · Recommendations in row 6 are the original non-binding analysis. Only row 7 records owner decisions.
+**Status:** Sections 1–6 of each table hold the original analysis, unchanged. The **owner decisions** recorded on 2026-12-07 are shown in row 7 of each table and in the Owner decisions section below. This document does not modify either approved baseline. The LDM changes that follow from the decisions are proposed separately in [`LDM-v0.3-ERRATA-PROPOSED.md`](LDM-v0.3-ERRATA-PROPOSED.md) and are pending review.
 **Baselines:** Logical Data Model v0.3 (LDM, approved 2026-12-06) · DuckDB Physical Data Model v0.1 (PDM, approved 2026-12-06) · Reference Architecture v1.0 (RA, approved 2026-12-07) is cited where relevant.
 **Principle applied:** LDM and PDM were each approved independently. Neither is treated as overriding the other because of its abstraction level.
 
@@ -17,6 +17,7 @@
 | 4 | Classification | **Genuine contradiction.** Both documents give a closed vocabulary for the same attribute, and the values do not map one-to-one: `ai_modified` (AI changed existing content) ≠ `human_ai` (joint authorship). |
 | 5 | Implications | **LDM values:** every insert fails against the validated PDM CHECK, so the DDL would need changing, which is forbidden without a new approval. This keeps the *direction* of modification. **PDM values:** consistent with the validated DDL and RA v1.0. Loses the distinction between "AI modified human text" and "human modified AI text" in this attribute, but that history can still be recorded as `Provenance_Event` types (`ai_generated`, `modified`, `human_reviewed`, which are in LDM §4.9). **Unresolved:** each adapter or reviewer may pick values on its own; the publication contract can't define frontmatter or authorship labels. |
 | 6 | Recommendation | Owner ruling to **adopt `human / ai / human_ai`** as the stored vocabulary, recorded as an **LDM v0.3 erratum or ADR**. The erratum should map the LDM terms (`human_authored→human`, `ai_generated→ai`) and state that modification direction (`ai_modified`) is expressed through `Provenance_Event`, not through `authorship_type`. **Why:** (a) RA v1.0 is the most recent approved document and names this vocabulary explicitly as "approved", so this is not a case of PDM overriding LDM; (b) no DDL change; (c) no information is lost, because the provenance events already carry modification history. **Alternative:** if the owner wants `ai_modified` semantics stored as a classification, that needs a PDM revision (v0.2) and re-validation. |
+| 7 | **OWNER DECISION** (Michael, 2026-12-07) | **Adopt `human`, `ai`, `human_ai`** as the canonical stored vocabulary, consistent with PDM v0.1 and RA v1.0. LDM v0.3 is to receive an erratum that documents the mapping and states that modification direction is expressed through `Provenance_Event`, not `authorship_type`. **Vehicle:** proposed erratum E-1. **PDM change:** none. |
 
 ## IC-2 — `evidence_link.evidence_type` examples
 
@@ -28,6 +29,7 @@
 | 4 | Classification | **Missing detail, not a contradiction.** Both documents give non-normative examples ("Typical", "conceptual examples … not frozen") with the same three meanings and different spellings. The schema accepts either. |
 | 5 | Implications | No database enforcement either way. **Risk:** mixed spellings (`supporting` alongside `supports`) would split queries and reports. No baseline change is needed whichever spelling is chosen. |
 | 6 | Recommendation | Fix one controlled vocabulary in **DATA_CONTRACTS.md / Data Dictionary v0.1** (both baselines already defer it there). Prefer the **LDM spellings `supporting / contradicting / contextual`**: they are adjectives like the other status vocabularies, and the LDM is the semantic model. Enforce the vocabulary in the application, since there is no DDL CHECK. No erratum required. An optional editorial note in a future PDM revision would align the example spelling. |
+| 7 | **OWNER DECISION** (Michael, 2026-12-07) | **Use `supporting`, `contradicting`, `contextual`** as the controlled vocabulary in the future Data Contracts / Data Dictionary. **Baseline changes:** none. |
 
 ## IC-3 — `message.role` vocabulary
 
@@ -39,6 +41,7 @@
 | 4 | Classification | **Mainly a difference in abstraction level, with one genuine tension.** The PDM is a stricter, closed refinement of an open logical list, and it adds `developer`. The tension is the LDM clause "other platform-specific roles when necessary": the CHECK rejects such values, and the PDM sends them to raw payload and metadata instead. |
 | 5 | Implications | **LDM-open reading:** an adapter could store e.g. a provider-specific role verbatim, and the insert fails against the CHECK. **PDM-closed reading:** every provider role must map to one of 5 canonical roles. Unmapped roles need an explicit rule; otherwise they risk silent coercion or loss, which would violate RA §5.2 / FR-13 ("unsupported content … reported, not silently discarded"). Including `developer` matters for OpenAI/ChatGPT exports, which may carry developer-level instructions. Whether the real ChatGPT export has roles outside this set is **unknown until OQ-1** (export sample). |
 | 6 | Recommendation | No baseline change now. Treat the PDM set as the **MVP canonical role set**. This is consistent with the LDM's "typical" plus "when necessary" wording, since the PDM is where "necessary" was decided for the MVP. Require the **ChatGPT Ingestion Contract** to define (a) the provider-role → canonical-role mapping, and (b) unmapped roles: keep the original role in raw payload/metadata, record a warning or unsupported classification, never coerce silently. If the export sample shows a role that can't be mapped, raise a PDM change through approval. Optional LDM erratum: add `developer` to the typical roles list. |
+| 7 | **OWNER DECISION** (Michael, 2026-12-07) | **Retain the five canonical roles in PDM v0.1** (`system`, `developer`, `user`, `assistant`, `tool`). The ChatGPT Ingestion Contract must explicitly define the role mapping and how unmapped roles are handled: keep the original values and never coerce them silently. **Baseline changes:** none for now. |
 
 ## IC-4 — `provenance_event.knowledge_id` optionality
 
@@ -50,6 +53,7 @@
 | 4 | Classification | **Genuine contradiction between the LDM's own rules and the PDM, which originates inside the LDM.** Read literally, rule 6 makes `knowledge_id` mandatory, while LDM §4.9/§4.10 require tag events that may have no knowledge item. The PDM resolves this by making the column nullable. The FK still enforces rule 6 whenever a value is present. |
 | 5 | Implications | **LDM-literal reading (mandatory):** a tag approval that isn't tied to a knowledge item can't be recorded. P3 traceability (LDM §4.10) then needs either an artificial knowledge item (which the PDM explicitly rejects) or a new event-target table, plus a DDL change. **PDM reading (nullable):** P3 works without schema change, but an event could carry neither a `knowledge_id` nor a subject in `details` (an orphan event). That needs an application rule. **Unresolved:** implementers may write NOT NULL checks or orphan events inconsistently. |
 | 6 | Recommendation | Owner ruling to **clarify LDM rule 6 via erratum**: "Every Provenance_Event **with a non-null `knowledge_id`** references an existing Knowledge_Item; an event without `knowledge_id` must identify its subject (e.g., `tag_id`) in `details`." Specify the application check in DATA_CONTRACTS.md. **Why:** it satisfies P3 and LDM §4.9–4.10, needs no DDL change, keeps rule 6's referential intent through the existing FK, and matches the PDM's documented rationale. **Alternative:** keep rule 6 strict and introduce a PDM v0.2 with a separate tag-event table, plus re-validation. More change and no MVP benefit. |
+| 7 | **OWNER DECISION** (Michael, 2026-12-07) | **Adopt nullable `knowledge_id`**, consistent with PDM v0.1. LDM v0.3 is to receive an erratum stating that events without a `knowledge_id` must explicitly identify their subject in `details` (for example `tag_id` for tag lifecycle events). **Vehicle:** proposed erratum E-2. **PDM change:** none. |
 
 ---
 
@@ -63,3 +67,14 @@
 | IC-4 | Genuine contradiction (internal to LDM) | LDM erratum (clarify rule 6) | Owner ruling → LDM erratum / ADR |
 
 None of these recommendations needs a DDL change or re-validation of PDM v0.1.
+
+## Owner decisions (recorded 2026-12-07)
+
+| IC | Owner decision | Baseline effect | Follow-up artifact |
+|---|---|---|---|
+| IC-1 | Canonical stored vocabulary: `human`, `ai`, `human_ai`. Modification direction goes in `Provenance_Event`. | LDM erratum (proposed E-1); no PDM change | `LDM-v0.3-ERRATA-PROPOSED.md` |
+| IC-2 | Controlled vocabulary: `supporting`, `contradicting`, `contextual` | None | Future DATA_CONTRACTS / Data Dictionary |
+| IC-3 | Keep the five PDM canonical roles. The ingestion contract defines the mapping and the handling of unmapped roles (keep originals, no silent coercion). | None for now | Future ChatGPT Ingestion Contract |
+| IC-4 | Nullable `knowledge_id`. Events without one must identify their subject in `details`. | LDM erratum (proposed E-2); no PDM change | `LDM-v0.3-ERRATA-PROPOSED.md` |
+
+The errata E-1 and E-2 take effect only after they are reviewed and approved. Until then, the text of LDM v0.3 stays as published.

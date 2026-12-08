@@ -1,10 +1,10 @@
 # PAIKH — Logical Data Model v0.3: Proposed Errata
 
-**Document status:** Draft for Review · Version 0.3 · **Proposed. Not in effect until the owner explicitly approves it.**
+**Document status:** **Approved** · Version 0.3 · Approved by the owner on **2026-12-08**. In effect.
 **Applies to:** Logical Data Model v0.3 (approved 2026-12-06)
 **Basis:** owner decisions on IC-1 and IC-4, recorded 2026-12-07 in [`IC-1-4-RECONCILIATION.md`](IC-1-4-RECONCILIATION.md)
 
-> This document does **not** modify LDM v0.3. The approved LDM text stays as published until these errata are reviewed and approved. **Publication approach (owner decision, 2026-12-07):** companion document. This file is kept separate and LDM v0.3 is preserved unchanged. Once approved, this document is read together with the original LDM v0.3.
+> This document does **not** modify LDM v0.3. Errata E-1 and E-2 were approved by the owner on 2026-12-08 and are in effect. The published text of LDM v0.3 remains unchanged. **Publication approach (owner decision, 2026-12-07):** companion document. This file is kept separate and LDM v0.3 is preserved unchanged. This approved document is read together with the original LDM v0.3.
 > No errata to Physical Data Model v0.1 are required. None of the changes below needs a DDL change or re-validation.
 > IC-2 and IC-3 need **no** LDM errata. Their owner decisions are carried by the future Data Contracts / Data Dictionary and the ChatGPT Ingestion Contract.
 
@@ -83,6 +83,17 @@ vocabulary. How such items are handled is deferred to the Data Contracts.
 
 ## Review checklist
 
-- [ ] E-1 replacement text and mapping approved (`ai_modified` unmapped; handling deferred to the Data Contracts)
-- [ ] E-2 rule 6 replacement approved
+- [x] E-1 replacement text and mapping approved (`ai_modified` unmapped; handling deferred to the Data Contracts)
+- [x] E-2 rule 6 replacement approved
 - [x] Publication approach: companion document read together with LDM v0.3 (owner decision, 2026-12-07)
+
+---
+
+## Approval record
+
+E-1 and E-2 are owner-approved errata to Logical Data Model v0.3. Under the companion-document approach, they are read together with the original LDM v0.3, which remains unchanged.
+
+| Erratum | Applies to (LDM v0.3) | Source IC | Status | Approved by | Approval date |
+|---|---|---|---|---|---|
+| E-1 | §4.7 Knowledge_Item, "Authorship types" | IC-1 | Approved | Owner (Michael) | 2026-12-08 |
+| E-2 | §12 Logical integrity rules, rule 6 | IC-4 | Approved | Owner (Michael) | 2026-12-08 |

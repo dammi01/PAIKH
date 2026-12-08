@@ -220,20 +220,20 @@ Assumptions are **not** approved decisions and **not** implementation requiremen
 | OQ-4 | Retention, backup destinations, encryption, and restore tests | NFR-10 |
 | OQ-5 | Sensitive-data policy: which categories always need approval and which must never go to external models | NFR-01, NFR-04 |
 
-### 11.2 Inconsistencies found between authoritative sources (need owner ruling; not resolved here)
+### 11.2 Inconsistencies found between authoritative sources
 
 | ID | Inconsistency | Where |
 |---|---|---|
 | IC-1 | Authorship vocabulary: LDM uses `human_authored / ai_generated / ai_modified`. PDM CHECK and RA use `human / ai / human_ai`. | LDM §4.7 vs PDM §4.7, RA §5.5 |
-| IC-2 | Evidence type examples: LDM uses `supporting / contradicting / contextual`. PDM uses `supports / contradicts / context` (open VARCHAR, not frozen). | LDM §4.8 vs PDM §4.8 |
-| IC-3 | Message roles: the PDM CHECK allows `system, developer, user, assistant, tool`. The LDM lists typical roles without `developer` and allows "other platform-specific roles", which the CHECK would reject. | LDM §4.5 vs PDM §4.5 |
+| IC-2 | Evidence type examples: LDM uses `supporting / contradicting / contextual`. PDM uses `supports / contradicts / context` (open VARCHAR, not frozen). **Resolved at the conceptual level** (owner, 2026-12-07); operational rules deferred to the Data Contracts. | LDM §4.8 vs PDM §4.8 |
+| IC-3 | Message roles: the PDM CHECK allows `system, developer, user, assistant, tool`. The LDM lists typical roles without `developer` and allows "other platform-specific roles", which the CHECK would reject. **Resolved at the conceptual level** (owner, 2026-12-07); operational rules deferred to the Data Contracts. | LDM §4.5 vs PDM §4.5 |
 | IC-4 | `provenance_event.knowledge_id`: LDM integrity rule 6 requires every event to reference a Knowledge_Item. PDM makes it nullable for tag events. | LDM §12-6 vs PDM §4.9 |
 | IC-5 | PDM status text ("schema not yet executed/tested") predates the validation. RA §9 and the validation evidence supersede it. | PDM header, §8 |
 | IC-6 | LDM §6 says "four different hash purposes" but lists five (including `last_published_hash`). | LDM §6 |
 | IC-7 | LDM §10 names a `Tags.md` catalog. RA §10-3 leaves the vault structure open. | LDM §10 vs RA §10 |
 | IC-8 | LDM §3.1 lists Claude and Gemini exports as layer examples. MVP scope is ChatGPT only. This is consistent, but the LDM examples could be read as scope. | LDM §3.1 vs RA §8.3 |
 
-Logical Data Model v0.3 and Physical Data Model v0.1 were each approved independently. This draft does not treat either one as overriding the other, and it adopts **no** resolution for IC-1 to IC-4. Where §4 summarizes the PDM DDL, it describes the DDL as written; it is not a ruling against the LDM. A separate reconciliation analysis with non-binding recommendations is in [`reviews/IC-1-4-RECONCILIATION.md`](reviews/IC-1-4-RECONCILIATION.md) for owner review. Owner decisions on IC-1 to IC-4 were recorded there on 2026-12-07. The resulting LDM errata are proposed in [`reviews/LDM-v0.3-ERRATA-PROPOSED.md`](reviews/LDM-v0.3-ERRATA-PROPOSED.md) and are pending review. This draft keeps IC-1 to IC-4 marked open until those errata are approved. Any resolution requires an explicit owner decision, recorded outside this draft (for example as baseline errata or an ADR).
+Logical Data Model v0.3 and Physical Data Model v0.1 were each approved independently. This draft does not treat either one as overriding the other, and it adopts no resolution of its own for IC-1 to IC-4. Where §4 summarizes the PDM DDL, it describes the DDL as written; it is not a ruling against the LDM. A separate reconciliation analysis with non-binding recommendations is in [`reviews/IC-1-4-RECONCILIATION.md`](reviews/IC-1-4-RECONCILIATION.md) for owner review. Owner decisions on IC-1 to IC-4 were recorded there on 2026-12-07. The resulting LDM errata are proposed in [`reviews/LDM-v0.3-ERRATA-PROPOSED.md`](reviews/LDM-v0.3-ERRATA-PROPOSED.md) and are pending review. IC-2 and IC-3 are resolved at the conceptual level and need no baseline change; their detailed operational rules are deferred to the Data Contracts. IC-1 and IC-4 stay marked open in this draft until the proposed errata are explicitly approved. Any resolution requires an explicit owner decision, recorded outside this draft (for example as baseline errata or an ADR).
 
 ## 12. Next documents (RA §11)
 

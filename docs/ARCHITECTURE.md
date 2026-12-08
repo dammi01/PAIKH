@@ -233,7 +233,7 @@ Assumptions are **not** approved decisions and **not** implementation requiremen
 | IC-7 | LDM §10 names a `Tags.md` catalog. RA §10-3 leaves the vault structure open. | LDM §10 vs RA §10 |
 | IC-8 | LDM §3.1 lists Claude and Gemini exports as layer examples. MVP scope is ChatGPT only. This is consistent, but the LDM examples could be read as scope. | LDM §3.1 vs RA §8.3 |
 
-Logical Data Model v0.3 and Physical Data Model v0.1 were each approved independently. This draft does not treat either one as overriding the other, and it adopts **no** resolution for IC-1 to IC-4. Where §4 summarizes the PDM DDL, it describes the DDL as written; it is not a ruling against the LDM. A separate reconciliation analysis with recommendations has been prepared for owner review. Any resolution requires an explicit owner decision, recorded outside this draft (for example as baseline errata or an ADR).
+Logical Data Model v0.3 and Physical Data Model v0.1 were each approved independently. This draft does not treat either one as overriding the other, and it adopts **no** resolution for IC-1 to IC-4. Where §4 summarizes the PDM DDL, it describes the DDL as written; it is not a ruling against the LDM. A separate reconciliation analysis with non-binding recommendations is in [`reviews/IC-1-4-RECONCILIATION.md`](reviews/IC-1-4-RECONCILIATION.md) for owner review. Any resolution requires an explicit owner decision, recorded outside this draft (for example as baseline errata or an ADR).
 
 ## 12. Next documents (RA §11)
 

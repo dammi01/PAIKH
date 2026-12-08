@@ -1,10 +1,10 @@
 # PAIKH — Logical Data Model v0.3: Proposed Errata
 
-**Document status:** Draft for Review · Version 0.2 · **Proposed. Not in effect until the owner explicitly approves it.**
+**Document status:** Draft for Review · Version 0.3 · **Proposed. Not in effect until the owner explicitly approves it.**
 **Applies to:** Logical Data Model v0.3 (approved 2026-12-06)
 **Basis:** owner decisions on IC-1 and IC-4, recorded 2026-12-07 in [`IC-1-4-RECONCILIATION.md`](IC-1-4-RECONCILIATION.md)
 
-> This document does **not** modify LDM v0.3. The approved LDM text stays as published until these errata are reviewed and approved. After approval, they should be read together with LDM v0.3, or carried into a future LDM revision.
+> This document does **not** modify LDM v0.3. The approved LDM text stays as published until these errata are reviewed and approved. **Publication approach (owner decision, 2026-12-07):** companion document. This file is kept separate and LDM v0.3 is preserved unchanged. Once approved, this document is read together with the original LDM v0.3.
 > No errata to Physical Data Model v0.1 are required. None of the changes below needs a DDL change or re-validation.
 > IC-2 and IC-3 need **no** LDM errata. Their owner decisions are carried by the future Data Contracts / Data Dictionary and the ChatGPT Ingestion Contract.
 
@@ -40,7 +40,9 @@ record the direction or sequence of modifications. Modification direction
 (for example, AI modifying human-authored content, or a human revising
 AI-generated content) is represented through Provenance_Event, using
 `event_type` (for example `ai_generated`, `modified`, `human_reviewed`)
-together with `actor_type` (`human`, `ai`, `system`).
+together with `actor_type` (`human`, `ai`, `system`). These `event_type`
+values are illustrative examples only. The canonical event vocabulary and
+its semantics will be defined in the Data Contracts.
 
 The former term `ai_modified` has no direct equivalent in the canonical
 vocabulary. How such items are handled is deferred to the Data Contracts.
@@ -83,4 +85,4 @@ vocabulary. How such items are handled is deferred to the Data Contracts.
 
 - [ ] E-1 replacement text and mapping approved (`ai_modified` unmapped; handling deferred to the Data Contracts)
 - [ ] E-2 rule 6 replacement approved
-- [ ] Decide how the errata are published: as this companion document, or in a future LDM revision
+- [x] Publication approach: companion document read together with LDM v0.3 (owner decision, 2026-12-07)

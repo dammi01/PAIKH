@@ -36,14 +36,13 @@ Reference Architecture v1.0 §5.5 and Physical Data Model v0.1
 (ck_knowledge_item_authorship_type).
 
 `authorship_type` classifies the resulting authorship of the item. It does not
-record the direction or sequence of modifications. Modification history
-and direction (for example, AI modifying human-authored content, or a human
-revising AI-generated content) will be captured through Provenance_Event.
-The event representation will use `event_type` and `actor_type` (`human`,
-`ai`, `system`), with the precise semantics and required details defined in
-the Data Contracts. These `event_type`
-values are illustrative examples only. The canonical event vocabulary and
-its semantics will be defined in the Data Contracts.
+record the direction or sequence of modifications.
+
+Modification history and direction (for example, AI modifying human-authored
+content, or a human revising AI-generated content) will be captured through
+Provenance_Event. The event representation will use `event_type` and
+`actor_type` (`human`, `ai`, `system`). The canonical event vocabulary,
+semantics, and required details will be defined in the Data Contracts.
 
 The former term `ai_modified` has no direct equivalent in the canonical
 vocabulary. How such items are handled is deferred to the Data Contracts.

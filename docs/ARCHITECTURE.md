@@ -233,7 +233,11 @@ Assumptions are **not** approved decisions and **not** implementation requiremen
 | IC-7 | LDM §10 names a `Tags.md` catalog. RA §10-3 leaves the vault structure open. | LDM §10 vs RA §10 |
 | IC-8 | LDM §3.1 lists Claude and Gemini exports as layer examples. MVP scope is ChatGPT only. This is consistent, but the LDM examples could be read as scope. | LDM §3.1 vs RA §8.3 |
 
-Logical Data Model v0.3 and Physical Data Model v0.1 were each approved independently. This draft does not treat either one as overriding the other, and it adopts no resolution of its own for IC-1 to IC-4. Where §4 summarizes the PDM DDL, it describes the DDL as written; it is not a ruling against the LDM. A separate reconciliation analysis with non-binding recommendations is in [`reviews/IC-1-4-RECONCILIATION.md`](reviews/IC-1-4-RECONCILIATION.md) for owner review. Owner decisions on IC-1 to IC-4 were recorded there on 2026-12-07. The resulting LDM errata are proposed in [`reviews/LDM-v0.3-ERRATA-PROPOSED.md`](reviews/LDM-v0.3-ERRATA-PROPOSED.md) and are pending review. IC-2 and IC-3 are resolved at the conceptual level and need no baseline change; their detailed operational rules are deferred to the Data Contracts. IC-1 and IC-4 stay marked open in this draft until the proposed errata are explicitly approved. Any resolution requires an explicit owner decision, recorded outside this draft (for example as baseline errata or an ADR).
+Logical Data Model v0.3 and Physical Data Model v0.1 were each approved independently. This draft summarizes their contents and does not itself modify either baseline. The owner decisions on IC-1 to IC-4 are recorded in `reviews/IC-1-4-RECONCILIATION.md`.
+
+IC-1 and IC-4 have been decided by the owner. Their corresponding LDM errata (E-1 and E-2) are proposed in `reviews/LDM-v0.3-ERRATA-PROPOSED.md` and remain pending explicit approval. Until approved, the published text of LDM v0.3 remains unchanged. IC-2 and IC-3 are resolved at the conceptual level and require no baseline changes; their detailed operational rules are deferred to the Data Contracts.
+
+The reconciliation document records the owner's decisions; the proposed errata formalize the corresponding LDM corrections. Any future change to an approved baseline must be explicitly reviewed and approved.
 
 ## 12. Next documents (RA §11)
 

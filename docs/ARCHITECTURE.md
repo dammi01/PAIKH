@@ -7,7 +7,7 @@
 | Version | 0.1 |
 | Status | **Draft for Review** |
 | Date | 2026-12-08 |
-| Authoritative sources | Reference Architecture v1.0 (RA, approved 2026-12-07); Logical Data Model v0.3 (LDM, approved 2026-12-06); DuckDB Physical Data Model v0.1 (PDM, approved 2026-12-06) |
+| Authoritative sources | Reference Architecture v1.0 (RA, approved 2026-12-07); Logical Data Model v0.3 (LDM, approved 2026-12-06); read together with LDM v0.3 Errata (approved 2026-12-08); DuckDB Physical Data Model v0.1 (PDM, approved 2026-12-06) |
 | Validation evidence | [DUCKDB_SCHEMA_VALIDATION.md](DUCKDB_SCHEMA_VALIDATION.md) (historical evidence, not a specification) |
 | Related | [VISION.md](VISION.md), [PRD.md](PRD.md) |
 
@@ -107,7 +107,7 @@ Lifecycle **[Approved — RA §5]**: `Extract → Preserve → Normalize → Ide
 | `import_run_message` | Message occurrence (P2/P5) | PK; UNIQUE `(import_run_id, source_locator)`; raw and observed hashes |
 | `knowledge_item` | Reviewable/publishable knowledge | PK; status (8 values) and authorship CHECKs; `last_published_hash` |
 | `evidence_link` | Knowledge → exact occurrence | FK `import_run_message_id` |
-| `provenance_event` | Append-only history (application policy) | Nullable `knowledge_id` (see IC-4); actor CHECK; `details` JSON |
+| `provenance_event` | Append-only history (application policy) | Nullable `knowledge_id` (see approved erratum E-2); actor CHECK; `details` JSON |
 | `tag` | Flat vocabulary (P3) | UNIQUE `tag_name`; status CHECK |
 | `knowledge_tag` | Assignment | PK `(knowledge_id, tag_id)` |
 
@@ -149,7 +149,7 @@ These are deferred to the data contracts. They are not gaps to fill in implicitl
 
 - **Lifecycle [Approved]:** `candidate → needs_review → approved → published`, plus `rejected`, `deferred`, `superseded`, and `conflicted`. Approval and publication are distinct.
 - **P3 — Tags [Approved]:** flat. Changes go `proposed → active/deprecated` and need human approval. Each transition is recorded in `provenance_event.details` with `tag_id`.
-- **Authorship vocabulary [Decided — IC-1; E-1 pending approval]:** the two approved baselines list different values for `authorship_type`. LDM v0.3 §4.7 has `human_authored`, `ai_generated`, `ai_modified`. PDM v0.1 §4.7 (CHECK) and RA v1.0 §5.5 have `human`, `ai`, `human_ai`. The owner has decided to adopt the PDM/RA vocabulary (`human`, `ai`, `human_ai`), as recorded in the reconciliation document. The corresponding LDM erratum (E-1) remains proposed and is not in effect until explicitly approved. The handling of the former `ai_modified` term is deferred to the Data Contracts. **[Approved — RA §5.5]:** authorship and review state are separate concepts.
+- **Authorship vocabulary [Approved — IC-1; E-1]:** the canonical stored values are `human`, `ai`, and `human_ai`, as established by the approved LDM v0.3 erratum E-1 (2026-12-08), consistent with PDM v0.1 §4.7 and RA v1.0 §5.5. These values classify the resulting authorship and do not encode the direction or sequence of modifications. The former LDM value `ai_modified` has no direct equivalent and must not be mapped automatically to `human_ai` or another value. Modification history and direction are captured through `provenance_event`, using `event_type` and `actor_type`; the canonical event vocabulary, semantics, and required details are deferred to the Data Contracts. **[Approved — RA §5.5]:** authorship and review state are separate concepts.
 - **Minimum frontmatter [Approved — LDM §9.1]:** `knowledge_id`, `title`, `tags`, `status`.
 - **Ownership [Approved — LDM §9.2]:** PAIKH manages the ID, status, provenance, and publication baseline. The human edits prose, wikilinks, formatting, and the choice of approved tags.
 - **P4 — Manual edits [Approved]:** three states (published baseline, current vault state, conflict snapshot). A hash mismatch triggers this sequence: keep the file → `external_edit_detected` → immutable snapshot outside the vault, with its hash and reference in provenance → no automatic overwrite or merge → reconcile only after explicit approval.
@@ -222,22 +222,22 @@ Assumptions are **not** approved decisions and **not** implementation requiremen
 
 ### 11.2 Inconsistencies found between authoritative sources
 
-| ID | Inconsistency | Where |
-|---|---|---|
-| IC-1 | Authorship vocabulary: LDM uses `human_authored / ai_generated / ai_modified`. PDM CHECK and RA use `human / ai / human_ai`. | LDM §4.7 vs PDM §4.7, RA §5.5 |
-| IC-2 | Evidence type examples: LDM uses `supporting / contradicting / contextual`. PDM uses `supports / contradicts / context` (open VARCHAR, not frozen). **Resolved at the conceptual level** (owner, 2026-12-07); operational rules deferred to the Data Contracts. | LDM §4.8 vs PDM §4.8 |
-| IC-3 | Message roles: the PDM CHECK allows `system, developer, user, assistant, tool`. The LDM lists typical roles without `developer` and allows "other platform-specific roles", which the CHECK would reject. **Resolved at the conceptual level** (owner, 2026-12-07); operational rules deferred to the Data Contracts. | LDM §4.5 vs PDM §4.5 |
-| IC-4 | `provenance_event.knowledge_id`: LDM integrity rule 6 requires every event to reference a Knowledge_Item. PDM makes it nullable for tag events. | LDM §12-6 vs PDM §4.9 |
-| IC-5 | PDM status text ("schema not yet executed/tested") predates the validation. RA §9 and the validation evidence supersede it. | PDM header, §8 |
-| IC-6 | LDM §6 says "four different hash purposes" but lists five (including `last_published_hash`). | LDM §6 |
-| IC-7 | LDM §10 names a `Tags.md` catalog. RA §10-3 leaves the vault structure open. | LDM §10 vs RA §10 |
-| IC-8 | LDM §3.1 lists Claude and Gemini exports as layer examples. MVP scope is ChatGPT only. This is consistent, but the LDM examples could be read as scope. | LDM §3.1 vs RA §8.3 |
+| ID | Inconsistency | Where | Status |
+|---|---|---|---|
+| IC-1 | Authorship vocabulary: LDM uses `human_authored / ai_generated / ai_modified`. PDM CHECK and RA use `human / ai / human_ai`. | LDM §4.7 vs PDM §4.7, RA §5.5 | |
+| IC-2 | Evidence type examples: LDM uses `supporting / contradicting / contextual`. PDM uses `supports / contradicts / context` (open VARCHAR, not frozen). **Resolved at the conceptual level** (owner, 2026-12-07); operational rules deferred to the Data Contracts. | LDM §4.8 vs PDM §4.8 | |
+| IC-3 | Message roles: the PDM CHECK allows `system, developer, user, assistant, tool`. The LDM lists typical roles without `developer` and allows "other platform-specific roles", which the CHECK would reject. **Resolved at the conceptual level** (owner, 2026-12-07); operational rules deferred to the Data Contracts. | LDM §4.5 vs PDM §4.5 | |
+| IC-4 | `provenance_event.knowledge_id`: LDM integrity rule 6 requires every event to reference a Knowledge_Item. PDM makes it nullable for tag events. | LDM §12-6 vs PDM §4.9 | |
+| IC-5 | PDM status text ("schema not yet executed/tested") predates the validation. RA §9 and the validation evidence supersede it. | PDM header, §8 | |
+| IC-6 | LDM §6 says "four different hash purposes" but lists five (including `last_published_hash`). | LDM §6 | |
+| IC-7 | LDM §10 names a `Tags.md` catalog. RA §10-3 leaves the vault structure open. | LDM §10 vs RA §10 | |
+| IC-8 | LDM §3.1 lists Claude and Gemini exports as layer examples. MVP scope is ChatGPT only. This is consistent, but the LDM examples could be read as scope. | LDM §3.1 vs RA §8.3 | |
 
-Logical Data Model v0.3 and Physical Data Model v0.1 were each approved independently. This draft summarizes their contents and does not itself modify either baseline. The owner decisions on IC-1 to IC-4 are recorded in `reviews/IC-1-4-RECONCILIATION.md`.
+Logical Data Model v0.3 and Physical Data Model v0.1 were each approved independently. This document summarizes their contents and does not itself modify either baseline. The owner decisions on IC-1 to IC-4 are recorded in `reviews/IC-1-4-RECONCILIATION.md`.
 
-IC-1 and IC-4 have been decided by the owner. Their corresponding LDM errata (E-1 and E-2) are proposed in `reviews/LDM-v0.3-ERRATA-PROPOSED.md` and remain pending explicit approval. Until approved, the published text of LDM v0.3 remains unchanged. IC-2 and IC-3 are resolved at the conceptual level and require no baseline changes; their detailed operational rules are deferred to the Data Contracts.
+IC-1 and IC-4 have been formally addressed by the approved LDM v0.3 companion errata E-1 and E-2 (approved 2026-12-08, in effect). The original LDM v0.3 remains unchanged and must be read together with the approved errata. IC-2 and IC-3 are resolved at the conceptual level; their detailed operational rules are deferred to the Data Contracts.
 
-The reconciliation document records the owner's decisions; the proposed errata formalize the corresponding LDM corrections. Any future change to an approved baseline must be explicitly reviewed and approved.
+The reconciliation document records the owner's decisions, while the approved errata formalize the corresponding corrections to the LDM. Any future change to an approved baseline must be explicitly reviewed and approved.
 
 ## 12. Next documents (RA §11)
 

@@ -1,8 +1,8 @@
-# PAIKH — Logical Data Model v0.3: Proposed Errata
+# PAIKH — Logical Data Model v0.3: Approved Errata
 
 **Document status:** **Approved** · Version 0.3 · Approved by the owner on **2026-12-08**. In effect.
 **Applies to:** Logical Data Model v0.3 (approved 2026-12-06)
-**Basis:** owner decisions on IC-1 and IC-4, recorded 2026-12-07 in [`IC-1-4-RECONCILIATION.md`](IC-1-4-RECONCILIATION.md)
+**Basis:** owner decisions on IC-1 and IC-4, recorded 2026-12-07 and formalized as approved errata on 2026-12-08 in [`IC-1-4-RECONCILIATION.md`](IC-1-4-RECONCILIATION.md)
 
 > This document does **not** modify LDM v0.3. Errata E-1 and E-2 were approved by the owner on 2026-12-08 and are in effect. The published text of LDM v0.3 remains unchanged. **Publication approach (owner decision, 2026-12-07):** companion document. This file is kept separate and LDM v0.3 is preserved unchanged. This approved document is read together with the original LDM v0.3.
 > No errata to Physical Data Model v0.1 are required. None of the changes below needs a DDL change or re-validation.

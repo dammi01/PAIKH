@@ -7,7 +7,7 @@
 | Version | 0.1 |
 | Status | **Draft for Review** |
 | Date | 2026-12-08 |
-| Authoritative sources | Reference Architecture v1.0 (RA); Logical Data Model v0.3 (LDM); DuckDB Physical Data Model v0.1 (PDM) |
+| Authoritative sources | Reference Architecture v1.0 (RA); Logical Data Model v0.3, read together with approved errata E-1 and E-2; DuckDB Physical Data Model v0.1 (PDM) |
 | Related | [VISION.md](VISION.md), [ARCHITECTURE.md](ARCHITECTURE.md), [DUCKDB_SCHEMA_VALIDATION.md](DUCKDB_SCHEMA_VALIDATION.md) |
 
 > **Scope of this document:** observable product requirements, MVP scope, and acceptance criteria.
@@ -105,7 +105,7 @@ The owner's AI conversation history is locked in vendor exports. Today it cannot
 
 | ID | Requirement | Source |
 |---|---|---|
-| FR-40 | The system MUST represent knowledge items with a stable `knowledge_id`, title, content, type, lifecycle status, and authorship type. | LDM §4.7; PDM §4.7 |
+| FR-40 | The system MUST represent knowledge items with a stable `knowledge_id`, title, content, type, lifecycle status, and authorship type. The canonical authorship values MUST be `human`, `ai`, and `human_ai`, as defined by approved erratum E-1. The legacy value `ai_modified` has no direct mapping and MUST NOT be automatically mapped to `human_ai` or another authorship value. | LDM §4.7, read together with approved erratum E-1; PDM §4.7 |
 | FR-41 | Lifecycle statuses MUST be limited to `candidate`, `needs_review`, `approved`, `published`, `rejected`, `deferred`, `superseded`, and `conflicted`. Approval and publication MUST be separate transitions. | RA §5.6; LDM §8 |
 | FR-42 | A human MUST be able to inspect a candidate and approve, reject, amend, or defer it before it enters canonical vault content. | RA §4.2, §8.4-11 |
 | FR-43 | Source-derived knowledge MUST link to evidence at the exact `Import_Run_Message` occurrence, not just a canonical message. | RA §5.5; LDM §4.8 |
@@ -124,7 +124,7 @@ The owner's AI conversation history is locked in vendor exports. Today it cannot
 | FR-53 | The system MUST record `obsidian_path`, `published_at`, and `last_published_hash` for each successful publication. | PDM §4.7 |
 | FR-54 | Generated content MUST be labeled and linked to its evidence. Publication runs MUST be auditable and repeatable. | RA §6.3 |
 | FR-55 | Before changing an existing note, the system MUST produce a preview or diff. | RA §6.3 |
-| FR-56 | If a note's current hash differs from `last_published_hash`, the system MUST follow **P4**: keep the current file, record `external_edit_detected`, keep an immutable conflict snapshot outside the vault, mark reconciliation/`conflicted` as appropriate, and reconcile only after explicit human approval. | RA §6.4; LDM §9.3 |
+| FR-56 | If a note's current hash differs from `last_published_hash`, the system MUST follow **P4**: keep the current file, record `external_edit_detected`, preserve an immutable conflict snapshot outside the vault, record the snapshot hash and storage reference in provenance, mark reconciliation/`conflicted` as appropriate, and reconcile only after explicit human approval. | RA §6.4; LDM §9.3 |
 | FR-57 | Removing a note from Obsidian MUST NOT delete the Knowledge_Item. | LDM §4.7 |
 
 ## 5. Non-functional requirements
@@ -159,7 +159,9 @@ The MVP is accepted only when **all** of the following are shown with automated 
 | AC-09 | The test suite passes with only synthetic or sanitized fixtures. | NFR-07 |
 | AC-10 | The repository contains no private source data, databases, or credentials (`.gitignore` plus review). | NFR-02 |
 | AC-11 | A human can inspect a candidate and approve it before publication. An unapproved candidate cannot be published. | FR-42, FR-51 |
-| AC-12 | A manually edited published note is detected. The edit is kept, a conflict snapshot is stored outside the vault, and nothing is overwritten. | FR-56 |
+| AC-12 | A manually edited published note is detected. The `external_edit_detected` event is recorded, including the conflict snapshot hash and storage reference. The snapshot is preserved outside the vault, the current edit is kept, nothing is overwritten, and reconciliation occurs only after explicit human approval. | FR-56 |
+| AC-13 | Raw sources and curated knowledge are backed up independently. A restore test demonstrates that both can be recovered from their respective backups. | NFR-10 |
+| AC-14 | Sensitive facts and protected content cannot enter published vault content without explicit human approval. | NFR-04 |
 
 The exact fixtures, counting rules, and "equivalence" definition for AC-03, AC-05, and AC-08 belong in `DATA_CONTRACTS.md` and `TEST_STRATEGY.md`, which are not yet written.
 
@@ -177,8 +179,7 @@ The exact fixtures, counting rules, and "equivalence" definition for AC-03, AC-0
 Assumptions are **not** approved decisions and **not** requirements. No FR, NFR, or AC in this document depends on them. Each must be confirmed or rejected before contracts or implementation rely on it.
 
 - **A-P1:** PAIKH is a single-user system (same as VISION A-V1). This is separate from the baseline text in PDM v0.1 §4.3, which itself states an MVP assumption of one account per platform; that statement is cited here, not introduced.
-- **A-P2:** The MVP's "minimal Obsidian publication proof" means one approved candidate published end to end, including P4 edit detection (AC-12). RA §8.2 and §8.4-12 support this reading. Please confirm. AC-12 comes from RA §8.4-12 and does not depend on this assumption.
-- **A-P3:** The "manual review mechanism" can be a CLI or file-based workflow. No UI is required. RA does not specify one.
+- **A-P2:** The "manual review mechanism" can be a CLI or file-based workflow. No UI is required. RA does not specify one.
 
 ## 9. Open questions
 

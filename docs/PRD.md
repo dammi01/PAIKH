@@ -191,4 +191,4 @@ The architecture-level open questions are tracked in `ARCHITECTURE.md` §11. The
 
 ---
 
-*Draft for Review v0.1. Not approved.*
+*Approved v0.1 — 2026-12-11.*
